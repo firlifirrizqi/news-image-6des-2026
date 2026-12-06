@@ -13,7 +13,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.join(HERE, "entry.png")
 DST = "/output/entry.png"
 MAX_BYTES = 1024 * 1024
-EXPECTED_SHA256 = "58b7418c2af7adf3b522aa49660741997d96751961b5dce978f69ce1ceece88d"
+EXPECTED_SHA256 = "e02058182a18f5b05967edddc00995ee1e059c6e41a112e4e3b920ecb8175fda"
 
 
 def fail(message):

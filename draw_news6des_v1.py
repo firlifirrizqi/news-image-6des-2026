@@ -1,6 +1,10 @@
 #!/usr/bin/env python3
 """Original broadsheet renderer for Sunday 6 December 2026 (v1, early edition).
 Draws a 1024x1024 PNG with PIL only. All layout/text code written for this entry.
+Revision: lead illustrations #1/#2 carry labelled, proportional data bars
+(Knesset seats 48/53/19 with the 61-seat majority line; Gambia early vote
+share Barrow 38.1% vs Darboe 26.6%) instead of unlabelled geometric bars.
+No facts changed; DUE items remain DUE.
 """
 from PIL import Image, ImageDraw, ImageFont
 import math, os, random
@@ -84,16 +88,53 @@ def scene(box, kind, big, c1, c2):
     d.ellipse([x1-46, y0+8, x1-14, y0+40], fill=(246, 205, 110))
     d.rectangle([x0, y1-14, x1, y1], fill=c2)
     if kind == "parliament":
-        for i in range(6):
-            bx = x0+18+i*((w-36)//6)
-            d.rectangle([bx, y0+34, bx+10, y1-14], fill=WHITE)
-        d.polygon([(x0+10, y0+34), (x1-10, y0+34), (W//2 if False else (x0+x1)//2, y0+12)], fill=WHITE)
+        # compact parliament building, left half
+        for i in range(4):
+            bx = x0+16+i*26
+            d.rectangle([bx, y0+32, bx+10, y1-14], fill=WHITE)
+        d.polygon([(x0+8, y0+32), (x0+122, y0+32), (x0+65, y0+10)], fill=WHITE)
+        # labelled seat bar, right half: 48 + 53 + 19 = 120, majority at 61
+        px0, py0, px1, py1 = x0+132, y0+6, x1-8, y1-6
+        d.rounded_rectangle([px0, py0, px1, py1], 5, fill=PAPER)
+        title = "KNESSET SEATS / 120"
+        assert tw(title, F(SANSB, 8.5)) <= px1-px0-16, "seat panel title overflow"
+        d.text((px0+8, py0+4), title, font=F(SANSB, 8.5), fill=RED)
+        bx0, bx1, by = px0+8, px1-8, py0+19
+        bw = bx1-bx0
+        sx = bx0
+        for n, col, tc in [(48, GOLD, WHITE), (53, NAVY, WHITE),
+                           (19, (190, 182, 164), INK)]:
+            sw = bw*n/120
+            d.rectangle([sx, by, sx+sw, by+13], fill=col)
+            centred(sx+sw/2, by+1.5, str(n), F(SANSB, 9), tc)
+            sx += sw
+        mx = bx0 + bw*61/120
+        d.line([(mx, by-3), (mx, by+16)], fill=RED, width=2)
+        legend = "48 Eisenkot · 53 Netanyahu"
+        assert tw(legend, F(SANSB, 8)) <= px1-px0-16, "seat legend overflow"
+        d.text((px0+8, by+17), legend, font=F(SANSB, 8), fill=INK)
+        d.text((px0+8, by+29), "red line = 61, a majority",
+               font=F(SANS, 8), fill=GREY)
     elif kind == "ballot":
         d.rectangle([x0+30, y0+30, x0+110, y1-14], fill=WHITE)
         d.rectangle([x0+42, y0+42, x0+98, y0+50], fill=INK)
         d.polygon([(x0+55, y0+8), (x0+95, y0+8), (x0+85, y0+34), (x0+65, y0+34)], fill=(250,250,246), outline=INK)
-        for i, bw in enumerate([70, 48, 40]):
-            d.rectangle([x0+130, y0+22+i*18, x0+130+bw, y0+32+i*18], fill=(250,205,90) if i==0 else WHITE)
+        # labelled, proportional early vote-share bars, right half
+        px0, py0, px1, py1 = x0+126, y0+6, x1-8, y1-6
+        d.rounded_rectangle([px0, py0, px1, py1], 5, fill=PAPER)
+        title = "EARLY VOTE SHARE · 4/53 AREAS"
+        assert tw(title, F(SANSB, 8.5)) <= px1-px0-16, "vote panel title overflow"
+        d.text((px0+8, py0+4), title, font=F(SANSB, 8.5), fill=RED)
+        barx = px0+52; maxw = px1-8-barx
+        for i, (name, pct, col) in enumerate(
+                [("Barrow", 38.1, (232, 184, 64)), ("Darboe", 26.6, WHITE)]):
+            ry = py0+19+i*19
+            d.text((px0+8, ry), name, font=F(SANSB, 8.5), fill=INK)
+            d.rectangle([barx, ry, barx+maxw*pct/50, ry+11],
+                        fill=col, outline=GREY)
+            d.text((barx+4, ry+1), f"{pct:.1f}%", font=F(SANSB, 8), fill=INK)
+        d.text((px0+8, py0+50), "18,409 votes counted so far",
+               font=F(SANS, 7.5), fill=GREY)
     elif kind == "plane":
         d.polygon([(x0+20,y1-34),(x0+120,y0+22),(x0+150,y0+22),(x0+95,y1-34)], fill=WHITE)
         d.polygon([(x0+70,y1-30),(x0+35,y1-52),(x0+55,y1-54),(x0+95,y1-34)], fill=RED)
